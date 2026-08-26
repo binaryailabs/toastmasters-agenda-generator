@@ -25,11 +25,8 @@ The **Toastmasters Agenda Generator** is a single-page browser utility that turn
 
 ### 1. Open the utility
 
-1. Locate `index(1).html` on your computer.
-2. Double-click it, or right-click and choose **Open with** → Chrome, Edge, Firefox, or Safari.
-3. Keep internet access enabled while opening the file. The page loads its styling and font from online content-delivery services.
-
-> **Tip:** For a cleaner filename, you may rename `index(1).html` to `toastmasters-agenda-generator.html`. The utility will continue to work normally.
+1. Double-click utility url and  **Open in** → Chrome, Edge, Firefox, or Safari.
+2. Keep internet access enabled while opening the file. The page loads its styling and font from online content-delivery services.
 
 ### 2. Replace the sample information
 
