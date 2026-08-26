@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toastmasters Agenda Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            tm: {
+              blue: '#004165',
+              maroon: '#772432',
+              gold: '#F2DF74',
+              gray: '#A2AAAD'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    /* Print Styles */
+    @media print {
+      @page { margin: 1cm; }
+      body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .print-only { display: table-footer-group !important; } /* Used for spacer */
+      .print-container {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      
+      /* Repeating Print Footer */
+      #printFooter { 
+        display: flex !important; 
+        position: fixed; 
+        bottom: 0; 
+        left: 0; 
+        width: 100%; 
+      }
+
+      .page-break { page-break-inside: avoid; }
+      table { border-collapse: collapse !important; width: 100% !important; }
+      th { background-color: #004165 !important; color: white !important; }
+      td, th { border: 1px solid #e2e8f0 !important; }
+      
+      /* Force brand colors in print */
+      .print-bg-blue { background-color: #004165 !important; color: white !important; }
+      .print-text-gold { color: #F2DF74 !important; }
+      .print-bg-light { background-color: #f8fafc !important; }
+      .print-border-maroon { border-color: #772432 !important; }
+      .print-bg-theme { background-color: #f8fafc !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <header class="bg-tm-blue text-white shadow-md py-4 px-4 sm:px-6 no-print sticky top-0 z-20">
+    <div class="max-w-screen-2xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-tm-gold" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <h1 class="text-2xl font-bold tracking-tight hidden sm:block">Toastmasters Agenda<span class="font-light">Generator</span></h1>
+      </div>
+      <div class="flex gap-2 sm:gap-3">
+        <button onclick="copyToClipboard(this)" class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-md text-sm font-medium flex items-center gap-2">
+          📋 <span class="hidden sm:inline">Copy Text</span>
+        </button>
+        <button onclick="window.print()" class="bg-tm-gold hover:bg-yellow-500 text-tm-blue transition px-3 py-2 rounded-md text-sm font-bold flex items-center gap-2 shadow-sm">
+          🖨️ <span class="hidden sm:inline">Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-screen-2xl mx-auto w-full p-2 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4 xl:gap-6 items-start">
+    
+    <!-- LEFT PANEL: Configuration Form -->
+    <div class="xl:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      
+      <form id="agendaForm" class="space-y-6">
+        
+        <section>
+          <h2 class="text-lg font-bold text-tm-blue mb-3 border-b border-slate-200 pb-2">1. Meeting Details</h2>
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Club Name</label>
+                <input type="text" id="clubName" value="Toastmasters Club Name" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Date</label>
+                <input type="date" id="date" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">District</label>
+                <input type="text" id="district" placeholder="e.g. 41" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Division</label>
+                <input type="text" id="division" placeholder="e.g. A" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Area</label>
+                <input type="text" id="area" placeholder="e.g. 1" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Start Time</label>
+                <input type="time" id="startTime" value="18:30" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Target End</label>
+                <input type="time" id="plannedEndTime" value="20:30" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm text-tm-maroon font-bold">
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Meeting Theme</label>
+                <input type="text" id="theme" placeholder="e.g., New Beginnings" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-tm-blue mb-3 border-b border-slate-200 pb-2">2. Educational Elements</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-tm-maroon uppercase mb-1">Word of the Day (Required)</label>
+              <input type="text" id="wotd" placeholder="e.g., Audacious" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm font-medium">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Idiom of the Day (Optional)</label>
+                <input type="text" id="idiom" placeholder="e.g., Break a leg" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Challenge (Optional)</label>
+                <input type="text" id="challenge" placeholder="e.g., Speak without notes" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-tm-blue text-sm">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex justify-between items-end mb-3 border-b border-slate-200 pb-2">
+            <h2 class="text-lg font-bold text-tm-blue">3. Leadership Roles & Time</h2>
+            <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Durations (Min)</span>
+          </div>
+          
+          <div class="space-y-2">
+            <!-- SAA -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Sgt. at Arms</label></div>
+              <div class="w-1/2"><input type="text" id="saa" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/6 flex items-center gap-1">
+                <input type="number" id="durSAA" value="2" class="w-full px-1 py-1.5 text-sm border border-slate-300 rounded text-center">
+              </div>
+            </div>
+            <!-- President -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3 flex flex-col"><label class="text-xs font-semibold text-slate-700">President</label></div>
+              <div class="w-1/3"><input type="text" id="president" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/3 flex gap-1">
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Open</label><input type="number" id="durPresOpen" value="3" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Close</label><input type="number" id="durPresClose" value="5" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+              </div>
+            </div>
+            <!-- Toastmaster -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Toastmaster</label></div>
+              <div class="w-1/2"><input type="text" id="toastmaster" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/6 flex flex-col">
+                 <label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Intro</label>
+                 <input type="number" id="durTM" value="4" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center">
+              </div>
+            </div>
+            <!-- TT Master -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Table Topics</label></div>
+              <div class="w-1/2"><input type="text" id="ttMaster" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/6 flex flex-col">
+                 <label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Session</label>
+                 <input type="number" id="durTT" value="15" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center">
+              </div>
+            </div>
+            <!-- Gen Evaluator -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Gen Evaluator</label></div>
+              <div class="w-1/3"><input type="text" id="ge" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/3 flex gap-1">
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Intro</label><input type="number" id="durGEIntro" value="3" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Report</label><input type="number" id="durGERep" value="4" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex justify-between items-end mb-3 border-b border-slate-200 pb-2">
+            <h2 class="text-lg font-bold text-tm-blue">4. Functionaries</h2>
+          </div>
+          <div class="space-y-2">
+            <!-- Timer -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Timer</label></div>
+              <div class="w-1/3"><input type="text" id="timer" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/3 flex gap-1">
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Intro</label><input type="number" id="durTimerIntro" value="2" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Reports</label><input type="number" id="durTimerRep" value="4" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center" title="Total time for all Timer reports"></div>
+              </div>
+            </div>
+            <!-- Ah-Counter -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Ah-Counter</label></div>
+              <div class="w-1/3"><input type="text" id="ahCounter" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/3 flex gap-1">
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Intro</label><input type="number" id="durAhIntro" value="2" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Report</label><input type="number" id="durAhRep" value="2" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+              </div>
+            </div>
+            <!-- Grammarian -->
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-100">
+              <div class="w-1/3"><label class="text-xs font-semibold text-slate-700">Grammarian</label></div>
+              <div class="w-1/3"><input type="text" id="grammarian" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+              <div class="w-1/3 flex gap-1">
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Intro</label><input type="number" id="durGramIntro" value="2" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+                <div class="w-1/2 flex flex-col"><label class="text-[9px] text-slate-400 uppercase leading-none mb-1">Report</label><input type="number" id="durGramRep" value="2" class="w-full px-1 py-1 text-sm border border-slate-300 rounded text-center"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex justify-between items-end mb-3 border-b border-slate-200 pb-2">
+            <h2 class="text-lg font-bold text-tm-blue">5. Prepared Speeches</h2>
+            <select id="speechCount" class="text-sm border border-slate-300 rounded px-2 py-1 bg-white text-slate-700 shadow-sm focus:ring-tm-blue">
+              <option value="0">0 Speeches</option>
+              <option value="1">1 Speech</option>
+              <option value="2" selected>2 Speeches</option>
+              <option value="3">3 Speeches</option>
+              <option value="4">4 Speeches</option>
+              <option value="5">5 Speeches</option>
+            </select>
+          </div>
+          <div id="speechesContainer" class="space-y-3">
+            <!-- Generated by JS -->
+          </div>
+        </section>
+
+        <section>
+          <div class="flex justify-between items-end mb-3 border-b border-slate-200 pb-2">
+            <div>
+              <h2 class="text-lg font-bold text-tm-blue">6. Custom Activities</h2>
+              <p class="text-xs text-slate-500 mt-1">Inject custom roles (e.g., Joke Master) anywhere.</p>
+            </div>
+            <button type="button" onclick="addCustomActivity()" class="text-xs bg-tm-maroon hover:bg-red-800 text-white px-2 py-1 rounded shadow transition font-medium whitespace-nowrap">+ Add Custom</button>
+          </div>
+          <div id="customActivitiesContainer" class="space-y-3">
+            <!-- Generated by JS -->
+          </div>
+        </section>
+
+        <section>
+          <div class="flex justify-between items-end mb-3 border-b border-slate-200 pb-2">
+            <div>
+              <h2 class="text-lg font-bold text-tm-blue">7. Club Officers (Optional)</h2>
+              <p class="text-xs text-slate-500 mt-1">Display the executive committee at the bottom of the agenda.</p>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-4 bg-slate-50 p-3 rounded border border-slate-200">
+              <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="showOfficers" class="rounded text-tm-blue focus:ring-tm-blue h-4 w-4">
+                Show Officers on Agenda
+              </label>
+              <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="showOfficerContacts" class="rounded text-tm-blue focus:ring-tm-blue h-4 w-4">
+                Include Contacts
+              </label>
+            </div>
+            
+            <div id="officersFormGrid" class="space-y-2 opacity-50 pointer-events-none transition-opacity bg-slate-50 p-3 rounded border border-slate-100">
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">President</label></div>
+                 <div class="w-1/3"><input type="text" id="offPres" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offPresContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">VP Education</label></div>
+                 <div class="w-1/3"><input type="text" id="offVPE" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offVPEContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">VP Membership</label></div>
+                 <div class="w-1/3"><input type="text" id="offVPM" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offVPMContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">VP PR</label></div>
+                 <div class="w-1/3"><input type="text" id="offVPPR" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offVPPRContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">Secretary</label></div>
+                 <div class="w-1/3"><input type="text" id="offSec" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offSecContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">Treasurer</label></div>
+                 <div class="w-1/3"><input type="text" id="offTreas" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offTreasContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+               <div class="flex items-center gap-2">
+                 <div class="w-1/3"><label class="text-[10px] font-semibold text-slate-700 uppercase">Sgt. at Arms</label></div>
+                 <div class="w-1/3"><input type="text" id="offSAA" placeholder="Name" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+                 <div class="w-1/3"><input type="text" id="offSAAContact" placeholder="Phone/Email" class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"></div>
+               </div>
+            </div>
+          </div>
+        </section>
+
+      </form>
+    </div>
+
+    <!-- RIGHT PANEL: Live Preview -->
+    <div class="xl:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-10 print-container min-h-[800px] relative">
+      
+      <!-- Validation Warning Banner -->
+      <div id="timeWarningBanner" class="hidden no-print mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm transition-all">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-bold text-red-800 uppercase tracking-wider">Overtime Warning</p>
+            <p class="text-sm text-red-700 mt-1">The calculated end time (<span id="warnCalcEnd" class="font-bold underline decoration-red-400"></span>) exceeds your target end time (<span id="warnTargetEnd" class="font-bold underline decoration-red-400"></span>). Please reduce the duration of some segments to stay on schedule.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agenda Header (Letterhead Style) -->
+      <div class="border-b-4 border-tm-maroon print-border-maroon pb-5 mb-6 relative">
+        <div class="absolute bottom-0 left-0 w-full h-1 bg-tm-gold translate-y-full"></div>
+        <div class="text-center">
+          <div id="previewDistrictInfo" class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest mb-1"></div>
+          <h1 id="previewClubName" class="text-3xl sm:text-4xl font-black text-tm-blue tracking-tight uppercase mb-2">Toastmasters Club Name</h1>
+          <h2 class="text-sm sm:text-base font-bold text-slate-500 tracking-[0.2em] uppercase">Official Meeting Agenda</h2>
+          
+          <div class="mt-4 max-w-2xl mx-auto px-4">
+            <p class="text-[10px] sm:text-xs text-slate-600 italic font-medium leading-relaxed">
+              <span class="font-bold text-tm-blue not-italic uppercase tracking-widest text-[9px] block mb-1">Club Mission</span>
+              "We provide a supportive and positive learning experience in which members are empowered to develop communication and leadership skills, resulting in greater self-confidence and personal growth."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meeting Details Grid -->
+      <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-8 mb-8 text-sm sm:text-base font-medium text-slate-800">
+        <div class="flex flex-col items-center"><span class="text-[10px] uppercase text-tm-maroon font-bold tracking-wider mb-0.5">Date</span><span id="previewDate" class="font-bold text-tm-blue"></span></div>
+        <div class="w-px h-8 bg-slate-300 hidden sm:block"></div>
+        <div class="flex flex-col items-center"><span class="text-[10px] uppercase text-tm-maroon font-bold tracking-wider mb-0.5">Start Time</span><span id="previewTime" class="font-bold"></span></div>
+        <div class="w-px h-8 bg-slate-300 hidden sm:block"></div>
+        <div class="flex flex-col items-center"><span class="text-[10px] uppercase text-tm-maroon font-bold tracking-wider mb-0.5">Est. End</span><span id="previewEndTime" class="font-bold text-tm-blue bg-blue-50 px-2 py-0.5 rounded border border-blue-100"></span></div>
+        <div class="w-px h-8 bg-slate-300 hidden sm:block"></div>
+        <div class="flex flex-col items-center w-full sm:w-auto mt-2 sm:mt-0"><span class="text-[10px] uppercase text-tm-maroon font-bold tracking-wider mb-0.5">Meeting Theme</span><span id="previewTheme" class="font-bold italic text-slate-900"></span></div>
+      </div>
+
+      <!-- Educational Elements Block -->
+      <div id="themeBlock" class="flex flex-wrap justify-center gap-4 sm:gap-8 mb-8 print-bg-theme bg-slate-50/80 p-4 rounded-xl border border-slate-200 text-sm shadow-sm">
+        <div class="text-center flex-1 min-w-[120px]">
+          <span class="block font-bold text-tm-maroon uppercase tracking-wide text-[10px] sm:text-xs mb-1">Word of the Day</span>
+          <span id="previewWOTD" class="font-semibold text-tm-blue text-sm sm:text-base"></span>
+        </div>
+        <div id="idiomContainer" class="text-center flex-1 min-w-[120px] border-l border-slate-300 pl-4">
+          <span class="block font-bold text-tm-maroon uppercase tracking-wide text-[10px] sm:text-xs mb-1">Idiom of the Day</span>
+          <span id="previewIdiom" class="font-semibold text-tm-blue text-sm sm:text-base"></span>
+        </div>
+        <div id="challengeContainer" class="text-center flex-1 min-w-[120px] border-l border-slate-300 pl-4">
+          <span class="block font-bold text-tm-maroon uppercase tracking-wide text-[10px] sm:text-xs mb-1">Challenge of the Day</span>
+          <span id="previewChallenge" class="font-semibold text-tm-blue text-sm sm:text-base"></span>
+        </div>
+      </div>
+
+      <!-- Agenda Table -->
+      <div class="rounded-lg border border-slate-200 shadow-sm print:shadow-none print:border-none">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-tm-blue text-white print-bg-blue">
+              <th class="py-3 px-3 sm:px-4 font-bold text-xs sm:text-sm w-20 sm:w-24 border-r border-white/20 uppercase tracking-wider">Time</th>
+              <th class="py-3 px-2 font-bold text-xs sm:text-sm w-12 sm:w-16 border-r border-white/20 text-center uppercase tracking-wider">Min</th>
+              <th class="py-3 px-3 sm:px-4 font-bold text-xs sm:text-sm border-r border-white/20 uppercase tracking-wider">Activity Description</th>
+              <th class="py-3 px-3 sm:px-4 font-bold text-xs sm:text-sm w-32 sm:w-56 uppercase tracking-wider">Role Player</th>
+            </tr>
+          </thead>
+          <tbody id="agendaTableBody" class="text-sm bg-white">
+            <!-- Table rows populated by JS -->
+          </tbody>
+          <!-- Spacer for fixed print footer -->
+          <tfoot class="print-only hidden">
+            <tr><td colspan="4" class="h-16 border-none"></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      
+      <div id="previewOfficersBlock" class="hidden mt-8 pt-5 border-t-2 border-slate-200 page-break">
+        <h3 class="text-xs font-bold text-tm-blue uppercase tracking-widest mb-4 text-center">Club Executive Committee</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-3 text-center" id="officersGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Footer details (No-print) -->
+      <div class="mt-8 text-center text-xs text-slate-400 no-print">
+        <p>This preview updates automatically. Ensure your durations correctly match your meeting slot.</p>
+      </div>
+
+      <!-- Repeating Print Footer -->
+      <div id="printFooter" class="hidden justify-center items-center py-3 bg-white border-t-2 border-tm-maroon text-[10px] sm:text-xs font-semibold text-slate-500 z-50">
+        Copyright &copy; <span id="footerYear"></span> &nbsp;|&nbsp; <span id="footerClubNameOut" class="text-tm-blue"></span>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Set default date to today
+    document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+    // State
+    const form = document.getElementById('agendaForm');
+    const speechCountSelect = document.getElementById('speechCount');
+    const speechesContainer = document.getElementById('speechesContainer');
+    const tableBody = document.getElementById('agendaTableBody');
+    
+    // Custom Activities State - Pre-populated with Joke Master
+    let customItems = [
+      {
+        id: 0,
+        activity: 'Joke Master', // Example Custom Activity
+        player: 'Rajat Kapoor', // Example Joke Master Name
+        duration: 2,
+        position: 'before_closing' // Best place to lighten the mood
+      }
+    ];
+    let customItemIdCounter = 1;
+
+    // --- Pre-populate Form with Default Values ---
+    function populateDefaults() {
+      // 1. Meeting Details
+      document.getElementById('clubName').value = "Toastmasters Club Name";
+      document.getElementById('plannedEndTime').value = "20:30";
+      document.getElementById('theme').value = "The Power of Laughter";
+      
+      document.getElementById('district').value = "41";
+      document.getElementById('division').value = "A";
+      document.getElementById('area').value = "1";
+      
+      document.getElementById('showOfficers').checked = true;
+      document.getElementById('showOfficerContacts').checked = false;
+      document.getElementById('officersFormGrid').classList.remove('opacity-50', 'pointer-events-none');
+      
+      document.getElementById('offPres').value = "Priya Sharma";
+      document.getElementById('offVPE').value = "Aditya Verma";
+      document.getElementById('offVPM').value = "Sameer Joshi";
+      document.getElementById('offVPPR').value = "Neha Reddy";
+      document.getElementById('offSec').value = "Pooja Mehra";
+      document.getElementById('offTreas').value = "Arjun Nair";
+      document.getElementById('offSAA').value = "Amit Patel";
+
+      document.getElementById('offPresContact').value = "priya@example.com";
+      document.getElementById('offVPEContact').value = "aditya@example.com";
+      
+      // 2. Educational Elements
+      document.getElementById('wotd').value = "Audacious";
+      document.getElementById('idiom').value = "Break a leg";
+      document.getElementById('challenge').value = "Speak without notes";
+      
+      // 3. Leadership Roles (Names)
+      document.getElementById('saa').value = "Amit Patel";
+      document.getElementById('president').value = "Priya Sharma";
+      document.getElementById('toastmaster').value = "Rahul Desai";
+      document.getElementById('ttMaster').value = "Anjali Gupta";
+      document.getElementById('ge').value = "Vikram Singh";
+      
+      // 4. Functionaries (Names)
+      document.getElementById('timer').value = "Sneha Patel";
+      document.getElementById('ahCounter').value = "Rohan Kumar";
+      document.getElementById('grammarian').value = "Kavita Iyer";
+
+      // 5. Speeches (2 Speeches pre-selected in HTML, populate their names)
+      // Note: We need to wait for renderSpeechInputs() to create the fields first.
+      setTimeout(() => {
+        const s1Name = document.getElementById('speakerName_1');
+        if(s1Name) s1Name.value = "Suresh Menon";
+        const s1Title = document.getElementById('speechTitle_1');
+        if(s1Title) s1Title.value = "My First Marathon";
+        const e1Name = document.getElementById('evaluatorName_1');
+        if(e1Name) e1Name.value = "Ritu Desai";
+
+        const s2Name = document.getElementById('speakerName_2');
+        if(s2Name) s2Name.value = "Meera Chopra";
+        const s2Title = document.getElementById('speechTitle_2');
+        if(s2Title) s2Title.value = "The Art of Negotiation";
+        const e2Name = document.getElementById('evaluatorName_2');
+        if(e2Name) e2Name.value = "Sanjay Gupta";
+        
+        // Trigger final update after setting dynamic fields
+        updateAgenda();
+      }, 0);
+    }
+    
+    // Utility Functions
+    function parseTime(timeStr) {
+      if (!timeStr) return { h: 18, m: 30 };
+      const parts = timeStr.split(':');
+      return { h: parseInt(parts[0], 10), m: parseInt(parts[1], 10) };
+    }
+
+    function formatTime(timeObj) {
+      const ampm = timeObj.h >= 12 ? 'PM' : 'AM';
+      let hh = timeObj.h % 12;
+      if (hh === 0) hh = 12;
+      const mm = timeObj.m.toString().padStart(2, '0');
+      return `${hh}:${mm} ${ampm}`;
+    }
+
+    function addMinutes(timeObj, mins) {
+      let newM = timeObj.m + parseInt(mins || 0, 10);
+      let newH = timeObj.h + Math.floor(newM / 60);
+      newM = newM % 60;
+      newH = newH % 24;
+      return { h: newH, m: newM };
+    }
+
+    function getVal(id, fallback = 'TBA') {
+      const el = document.getElementById(id);
+      return el && el.value.trim() ? el.value.trim() : fallback;
+    }
+
+    function getDur(id, fallback = 0) {
+      const el = document.getElementById(id);
+      const val = el ? parseInt(el.value, 10) : fallback;
+      return isNaN(val) ? fallback : val;
+    }
+
+    function renderSpeechInputs() {
+      const count = parseInt(speechCountSelect.value, 10);
+      let html = '';
+      
+      for (let i = 1; i <= count; i++) {
+        html += `
+          <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-tm-blue"></div>
+            <h3 class="text-[10px] font-bold text-tm-blue uppercase tracking-wider mb-2 pl-2">Speech Slot ${i}</h3>
+            <div class="space-y-2 pl-2">
+              <div class="flex gap-2">
+                <input type="text" id="speakerName_${i}" placeholder="Speaker Name" class="flex-1 px-2 py-1.5 border border-slate-300 rounded text-sm bg-slate-50 focus:bg-white focus:ring-1 focus:ring-tm-blue transition">
+                <div class="w-24 flex items-center gap-1 border border-slate-300 rounded bg-slate-50 px-2">
+                  <input type="number" id="speechDuration_${i}" value="7" class="w-full bg-transparent outline-none text-sm text-center" title="Total minutes allocated for this speaker">
+                  <span class="text-[10px] text-slate-500">min</span>
+                </div>
+              </div>
+              <input type="text" id="speechTitle_${i}" placeholder="Speech Title / Pathway" class="w-full px-2 py-1.5 border border-slate-300 rounded text-sm bg-slate-50 focus:bg-white focus:ring-1 focus:ring-tm-blue transition">
+              <div class="flex gap-2 pt-1 border-t border-slate-100">
+                <input type="text" id="evaluatorName_${i}" placeholder="Evaluator Name" class="flex-1 px-2 py-1.5 border border-slate-300 rounded text-sm bg-slate-50 focus:bg-white focus:ring-1 focus:ring-tm-blue transition">
+                <div class="w-24 flex items-center gap-1 border border-slate-300 rounded bg-slate-50 px-2">
+                  <input type="number" id="evalDuration_${i}" value="3" class="w-full bg-transparent outline-none text-sm text-center" title="Evaluation duration">
+                  <span class="text-[10px] text-slate-500">min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      speechesContainer.innerHTML = html;
+      updateAgenda(); 
+    }
+
+    function addCustomActivity() {
+      customItems.push({
+        id: customItemIdCounter++,
+        activity: 'New Custom Activity',
+        player: 'Name / Role',
+        duration: 5,
+        position: 'before_speeches' // default
+      });
+      renderCustomActivities();
+      updateAgenda();
+    }
+
+    function removeCustomActivity(id) {
+      customItems = customItems.filter(item => item.id !== id);
+      renderCustomActivities();
+      updateAgenda();
+    }
+
+    function updateCustomItemField(id, field, value) {
+      const item = customItems.find(i => i.id === id);
+      if (item) {
+        item[field] = field === 'duration' ? parseInt(value || 0, 10) : value;
+        updateAgenda();
+      }
+    }
+
+    function renderCustomActivities() {
+      const container = document.getElementById('customActivitiesContainer');
+      if (customItems.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-400 italic text-center py-2">No custom activities added.</div>';
+        return;
+      }
+      
+      container.innerHTML = customItems.map(item => `
+        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-tm-maroon"></div>
+          <button type="button" onclick="removeCustomActivity(${item.id})" class="absolute top-1 right-1 text-slate-300 hover:text-red-500 font-bold px-2 text-lg transition" title="Remove">&times;</button>
+          
+          <div class="pl-2 space-y-2 pr-4">
+            <div class="flex gap-2 items-end">
+              <div class="flex-1">
+                <label class="text-[9px] text-slate-500 uppercase leading-none">Activity Name</label>
+                <input type="text" value="${item.activity}" oninput="updateCustomItemField(${item.id}, 'activity', this.value)" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded bg-slate-50">
+              </div>
+              <div class="w-16">
+                <label class="text-[9px] text-slate-500 uppercase leading-none">Min</label>
+                <input type="number" value="${item.duration}" oninput="updateCustomItemField(${item.id}, 'duration', this.value)" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded bg-slate-50 text-center">
+              </div>
+            </div>
+            
+            <div class="flex gap-2 items-end border-t border-slate-100 pt-2">
+              <div class="flex-1">
+                <label class="text-[9px] text-slate-500 uppercase leading-none">Role Player</label>
+                <input type="text" value="${item.player}" oninput="updateCustomItemField(${item.id}, 'player', this.value)" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded bg-slate-50">
+              </div>
+              <div class="flex-1">
+                <label class="text-[9px] text-slate-500 uppercase leading-none">Insert Position</label>
+                <select onchange="updateCustomItemField(${item.id}, 'position', this.value)" class="w-full mt-1 px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50">
+                  <option value="after_opening" ${item.position === 'after_opening' ? 'selected' : ''}>After Opening</option>
+                  <option value="before_speeches" ${item.position === 'before_speeches' ? 'selected' : ''}>Before Speeches</option>
+                  <option value="after_speeches" ${item.position === 'after_speeches' ? 'selected' : ''}>After Speeches</option>
+                  <option value="before_evals" ${item.position === 'before_evals' ? 'selected' : ''}>Before Evals</option>
+                  <option value="before_closing" ${item.position === 'before_closing' ? 'selected' : ''}>Before Closing</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateAgenda() {
+      // 1. Update Preview Header Info
+      const clubName = getVal('clubName', 'Toastmasters Club');
+      document.getElementById('previewClubName').textContent = clubName;
+      document.getElementById('footerClubNameOut').textContent = clubName;
+      
+      const dist = getVal('district', '');
+      const div = getVal('division', '');
+      const area = getVal('area', '');
+      const distInfo = [
+        dist ? `District ${dist}` : '',
+        div ? `Division ${div}` : '',
+        area ? `Area ${area}` : ''
+      ].filter(Boolean).join(' • ');
+      
+      const distEl = document.getElementById('previewDistrictInfo');
+      distEl.textContent = distInfo;
+      distEl.style.display = distInfo ? 'block' : 'none';
+      
+      const d = document.getElementById('date').value;
+      document.getElementById('previewDate').textContent = d ? new Date(d).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'TBA';
+      document.getElementById('previewTheme').textContent = getVal('theme', 'Open Theme');
+      
+      const startTimeStr = document.getElementById('startTime').value;
+      const startT = parseTime(startTimeStr);
+      document.getElementById('previewTime').textContent = formatTime(startT);
+
+      // Update Educational Theme UI
+      const wotd = getVal('wotd', '');
+      document.getElementById('previewWOTD').textContent = wotd || 'TBA';
+      
+      const idiom = getVal('idiom', '');
+      const chal = getVal('challenge', '');
+      
+      document.getElementById('idiomContainer').style.display = idiom ? 'block' : 'none';
+      document.getElementById('previewIdiom').textContent = idiom;
+      
+      document.getElementById('challengeContainer').style.display = chal ? 'block' : 'none';
+      document.getElementById('previewChallenge').textContent = chal;
+
+      // 2. Clear table and prep time tracker
+      tableBody.innerHTML = '';
+      let currentTime = { ...startT };
+      let rowsHtml = '';
+
+      // Helper to add a row to the table
+      function addRow(durationMins, activity, rolePlayer, isHeader = false) {
+        if (durationMins <= 0) return; // Skip zero duration items
+        
+        const timeStr = formatTime(currentTime);
+        
+        if (isHeader) {
+          // Distinct Section Header Row
+          rowsHtml += `
+            <tr class="bg-tm-blue text-white print-bg-blue page-break border-b border-tm-blue">
+              <td class="py-2.5 px-3 sm:px-4 font-bold text-sm border-r border-white/20 align-middle">${timeStr}</td>
+              <td class="py-2.5 px-2 text-center text-xs text-white/80 border-r border-white/20 align-middle">${durationMins}</td>
+              <td class="py-2.5 px-3 sm:px-4 font-bold uppercase tracking-wider text-sm border-r border-white/20 align-middle">${activity}</td>
+              <td class="py-2.5 px-3 sm:px-4 font-bold text-tm-gold print-text-gold align-middle">${rolePlayer}</td>
+            </tr>
+          `;
+        } else {
+          // Standard Row with subtle styling
+          const roleClass = (rolePlayer && rolePlayer !== 'TBA' && rolePlayer !== 'Name / Role') ? 'font-bold text-slate-800' : 'text-slate-400 italic';
+          rowsHtml += `
+            <tr class="border-b border-slate-200 hover:bg-slate-50 transition-colors page-break">
+              <td class="py-3 px-3 sm:px-4 text-tm-blue font-semibold whitespace-nowrap align-top border-r border-slate-200 bg-slate-50/50 print-bg-light">${timeStr}</td>
+              <td class="py-3 px-2 text-center text-slate-500 text-xs align-top border-r border-slate-200">${durationMins}</td>
+              <td class="py-3 px-3 sm:px-4 text-slate-800 align-top border-r border-slate-200 leading-snug">${activity}</td>
+              <td class="py-3 px-3 sm:px-4 ${roleClass} align-top">${rolePlayer}</td>
+            </tr>
+          `;
+        }
+        currentTime = addMinutes(currentTime, durationMins);
+      }
+
+      // Helper to inject custom activities
+      function injectCustomActivities(position) {
+        customItems.filter(item => item.position === position).forEach(item => {
+          addRow(item.duration, `<span class="text-tm-maroon font-semibold text-xs uppercase tracking-wider block mb-0.5">Custom Session</span>${item.activity}`, item.player);
+        });
+      }
+
+      // SECTION: Opening
+      addRow(getDur('durSAA'), 'Call to Order & Welcome', getVal('saa', 'Sergeant at Arms'));
+      addRow(getDur('durPresOpen'), 'Opening Remarks & Guest Intros', getVal('president', 'President'));
+      
+      injectCustomActivities('after_opening');
+
+      // SECTION: Roles Intro
+      const tmName = getVal('toastmaster', 'Toastmaster of the Day');
+      addRow(getDur('durTM'), 'Intro of Theme & Meeting Flow', tmName);
+      
+      const grammarian = getVal('grammarian', 'Grammarian');
+      const wotdText = wotd ? `<br><span class="text-xs text-tm-maroon mt-0.5 inline-block">Word of the Day: <b>${wotd}</b></span>` : '';
+      addRow(getDur('durGramIntro'), `Grammarian Role Introduction ${wotdText}`, grammarian);
+      addRow(getDur('durAhIntro'), 'Ah-Counter Role Introduction', getVal('ahCounter', 'Ah-Counter'));
+      addRow(getDur('durTimerIntro'), 'Timer Role Introduction', getVal('timer', 'Timer'));
+      
+      injectCustomActivities('before_speeches');
+
+      // SECTION: Prepared Speeches
+      const speechCount = parseInt(speechCountSelect.value, 10);
+      if (speechCount > 0) {
+        addRow(1, '<b>Prepared Speeches Session</b>', tmName, true);
+        for (let i = 1; i <= speechCount; i++) {
+          const sName = getVal(`speakerName_${i}`, `Speaker ${i}`);
+          const sTitle = getVal(`speechTitle_${i}`, 'Speech Title');
+          const sDur = getDur(`speechDuration_${i}`, 7);
+          
+          addRow(sDur, `Prepared Speech: <i class="text-tm-blue">"${sTitle}"</i>`, sName);
+          addRow(1, 'One Minute for Written Evaluations', 'Audience'); // Standard 1 min transition
+        }
+      }
+
+      injectCustomActivities('after_speeches');
+
+      // SECTION: Table Topics
+      addRow(getDur('durTT'), '<b>Table Topics Session</b> (Impromptu Speaking)', getVal('ttMaster', 'Table Topics Master'), true);
+      
+      injectCustomActivities('before_evals');
+
+      // SECTION: Evaluations & Reports
+      const ge = getVal('ge', 'General Evaluator');
+      addRow(getDur('durGEIntro'), '<b>General Evaluation Session</b>', ge, true);
+      
+      // Speech Evals
+      if (speechCount > 0) {
+        for (let i = 1; i <= speechCount; i++) {
+          const eName = getVal(`evaluatorName_${i}`, `Evaluator ${i}`);
+          const sName = getVal(`speakerName_${i}`, `Speaker ${i}`);
+          const eDur = getDur(`evalDuration_${i}`, 3);
+          addRow(eDur, `Speech Evaluation for <b>${sName}</b>`, eName);
+        }
+      }
+
+      // Reports
+      addRow(getDur('durTimerRep'), 'Timer\'s Report', getVal('timer', 'Timer'));
+      addRow(getDur('durAhRep'), 'Ah-Counter\'s Report', getVal('ahCounter', 'Ah-Counter'));
+      addRow(getDur('durGramRep'), 'Grammarian\'s Report', grammarian);
+      addRow(getDur('durGERep'), 'General Evaluator\'s Report', ge);
+
+      injectCustomActivities('before_closing');
+
+      // SECTION: Closing
+      addRow(1, 'Return Control to President', tmName); // Standard 1 min transition
+      addRow(getDur('durPresClose'), 'Guest Feedback, Awards & Announcements', getVal('president', 'President'));
+      addRow(1, 'Meeting Adjourned', getVal('president', 'President')); // 1 min for gavel drop
+
+      // Render Table
+      tableBody.innerHTML = rowsHtml;
+      
+      // Update End Time
+      document.getElementById('previewEndTime').textContent = formatTime(currentTime);
+
+      // Time Validation Logic
+      const plannedEndTimeStr = document.getElementById('plannedEndTime').value;
+      const warningBanner = document.getElementById('timeWarningBanner');
+      
+      if (plannedEndTimeStr) {
+        const plannedT = parseTime(plannedEndTimeStr);
+        
+        // Convert to absolute minutes for comparison 
+        let currentTotalMins = (currentTime.h * 60) + currentTime.m;
+        let plannedTotalMins = (plannedT.h * 60) + plannedT.m;
+        const startTotalMins = (startT.h * 60) + startT.m;
+        
+        // Handle meetings that cross midnight
+        if (currentTotalMins < startTotalMins) currentTotalMins += 24 * 60;
+        if (plannedTotalMins < startTotalMins) plannedTotalMins += 24 * 60;
+
+        if (currentTotalMins > plannedTotalMins) {
+          warningBanner.classList.remove('hidden');
+          document.getElementById('warnCalcEnd').textContent = formatTime(currentTime);
+          document.getElementById('warnTargetEnd').textContent = formatTime(plannedT);
+          
+          // Add a visual indicator to the main end time block
+          const endBlock = document.getElementById('previewEndTime');
+          endBlock.classList.replace('text-tm-blue', 'text-red-600');
+          endBlock.classList.replace('bg-blue-50', 'bg-red-50');
+          endBlock.classList.replace('border-blue-100', 'border-red-200');
+        } else {
+          warningBanner.classList.add('hidden');
+          
+          // Reset visual indicator
+          const endBlock = document.getElementById('previewEndTime');
+          endBlock.classList.replace('text-red-600', 'text-tm-blue');
+          endBlock.classList.replace('bg-red-50', 'bg-blue-50');
+          endBlock.classList.replace('border-red-200', 'border-blue-100');
+        }
+      } else {
+        warningBanner.classList.add('hidden');
+      }
+
+      const showOff = document.getElementById('showOfficers').checked;
+      const showCont = document.getElementById('showOfficerContacts').checked;
+      const offBlock = document.getElementById('previewOfficersBlock');
+      const offGrid = document.getElementById('officersGrid');
+      
+      if (showOff) {
+        offBlock.classList.remove('hidden');
+        const roles = [
+          { key: 'offPres', title: 'President' },
+          { key: 'offVPE', title: 'VP Education' },
+          { key: 'offVPM', title: 'VP Membership' },
+          { key: 'offVPPR', title: 'VP PR' },
+          { key: 'offSec', title: 'Secretary' },
+          { key: 'offTreas', title: 'Treasurer' },
+          { key: 'offSAA', title: 'Sgt. at Arms' }
+        ];
+        
+        offGrid.innerHTML = roles.map(r => {
+          const name = getVal(r.key, '');
+          const contact = showCont ? getVal(r.key + 'Contact', '') : '';
+          
+          if (!name) return '';
+          return `
+            <div class="flex flex-col">
+              <span class="text-[10px] uppercase font-bold text-tm-maroon tracking-wider">${r.title}</span>
+              <span class="text-xs font-semibold text-slate-800">${name}</span>
+              ${contact ? `<span class="text-[10px] text-slate-500 mt-0.5">${contact}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        offBlock.classList.add('hidden');
+      }
+    }
+
+    // Global Event Delegation for live updates
+    form.addEventListener('input', (e) => {
+      if (e.target.id !== 'speechCount') { // Count handles its own regeneration
+        updateAgenda();
+      }
+    });
+
+    speechCountSelect.addEventListener('change', renderSpeechInputs);
+    
+    document.getElementById('showOfficers').addEventListener('change', (e) => {
+      const grid = document.getElementById('officersFormGrid');
+      if (e.target.checked) {
+        grid.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        grid.classList.add('opacity-50', 'pointer-events-none');
+      }
+      updateAgenda();
+    });
+
+    // Copy to clipboard functionality
+    function copyToClipboard(btnElement) {
+      const table = document.querySelector('table');
+      let text = `Toastmasters Meeting: ${document.getElementById('previewClubName').textContent}\n`;
+      text += `Date: ${document.getElementById('previewDate').textContent}\n`;
+      text += `Time: ${document.getElementById('previewTime').textContent} to ${document.getElementById('previewEndTime').textContent}\n`;
+      text += `Theme: ${document.getElementById('previewTheme').textContent}\n`;
+      
+      const wotd = document.getElementById('previewWOTD').textContent;
+      if(wotd && wotd !== 'TBA') text += `Word of the Day: ${wotd}\n`;
+      
+      text += `\nTime\tMin\tActivity\tRole Player\n`;
+      text += `------------------------------------------------------\n`;
+
+      const rows = tableBody.querySelectorAll('tr');
+      rows.forEach(row => {
+        const cols = row.querySelectorAll('td');
+        if (cols.length === 4) {
+          // Clean up HTML tags for plain text
+          let cleanActivity = cols[2].innerHTML.replace(/<br>/gi, ' - ').replace(/<[^>]*>?/gm, '').trim(); 
+          text += `${cols[0].innerText}\t${cols[1].innerText}m\t${cleanActivity}\t${cols[3].innerText}\n`;
+        }
+      });
+
+      // Execute Copy
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      
+      // UI Feedback
+      const originalHtml = btnElement.innerHTML;
+      btnElement.innerHTML = '✅ <span class="hidden sm:inline">Copied!</span>';
+      btnElement.classList.add('bg-green-600');
+      
+      setTimeout(() => {
+        btnElement.innerHTML = originalHtml;
+        btnElement.classList.remove('bg-green-600');
+      }, 2000);
+    }
+
+    // Initialize layout
+    renderSpeechInputs();
+    populateDefaults(); // Call populate function
+    renderCustomActivities();
+  </script>
+</body>
+</html>
